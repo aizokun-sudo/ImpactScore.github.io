@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<style>body{margin:0}</style>
+<title>Boardroom Scorecard</title>
+<meta name="claude:search" content="Prototype board dashboard for the CIoD IT Sectoral Group 2027 impact framework. Shows five initiatives, fifteen impact KPIs, targets, delivery outputs and roadmap commitments with colour-coded charts and sample data. A KPI scorecard for directors.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: navy masthead with year switch, tabbed views, chart panels */
+:root{--bg:#f1f4f9;--card:#fff;--fg:#10203a;--mut:#566480;--line:#dde3ee;--navy:#0f2350;--on:#fff;
+--c1:#2a78d6;--c2:#6a4fc4;--c3:#0f9d8a;--c4:#e0662c;--c5:#c9477f;
+--good:#0c8a0c;--warn:#f0a500;--bad:#d03b3b;--na:#9aa5b8;--sample:#fff4d6;--sfg:#5c4300}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1424;--card:#151e33;--fg:#e8edf8;--mut:#9dabc6;--line:#28344f;--navy:#0a1733;--c1:#4c97f0;--c2:#9b85ea;--c3:#2bbfa9;--c4:#f08552;--c5:#e56d9f;--good:#35b435;--bad:#ee6464;--na:#66728a;--sample:#3a2f0e;--sfg:#ffe29a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1424;--card:#151e33;--fg:#e8edf8;--mut:#9dabc6;--line:#28344f;--navy:#0a1733;--c1:#4c97f0;--c2:#9b85ea;--c3:#2bbfa9;--c4:#f08552;--c5:#e56d9f;--good:#35b435;--bad:#ee6464;--na:#66728a;--sample:#3a2f0e;--sfg:#ffe29a;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:14px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3,.big{font-family:'Space Grotesk',system-ui,sans-serif;margin:0;line-height:1.2;text-wrap:balance}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--navy);color:var(--on);border-bottom:4px solid var(--warn)}
+header .wrap{padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:end}
+h1{font-size:26px}header p{margin:4px 0 0;opacity:.8}
+.seg{display:flex;flex-wrap:wrap;gap:6px}button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 12px}
+header button{background:transparent;color:var(--on);border-color:#ffffff55}header button[aria-pressed=true]{background:var(--on);color:var(--navy);font-weight:600}
+nav{margin-block:14px}nav button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff;font-weight:600}
+.sample{background:var(--sample);color:var(--sfg);padding:9px 12px;border-radius:6px;font-weight:500}
+.grid{display:grid;gap:12px;margin-block:12px}.tiles{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1fr 1fr}
+@media(max-width:760px){.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.tile{border-top:5px solid var(--k)}.big{font-size:34px;font-variant-numeric:tabular-nums}.mut{color:var(--mut);font-size:12.5px}
+h2{font-size:17px;margin-bottom:10px}h3{font-size:15px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--k)}
+.bar{display:flex;gap:2px;height:18px;border-radius:4px;overflow:hidden;background:var(--line)}.bar i{display:block}
+.row{display:grid;grid-template-columns:230px 1fr 180px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:3px}}
+.track{position:relative;height:22px;margin:0 8px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 25%);border-right:1px solid var(--line)}
+.track span{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.base{width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);background:var(--card)}
+.act{width:14px;height:14px;border-radius:50%;background:var(--s);box-shadow:0 0 0 2px var(--card)}
+.tgt{width:3px;height:20px;background:var(--fg)}
+.link{height:4px;background:var(--s);opacity:.4;position:absolute;top:9px}
+.axis{display:flex;justify-content:space-between;margin:0 0 0 0}
+.pill{display:inline-flex;gap:5px;align-items:center;font-size:12px;font-weight:600;border:1.5px solid var(--s);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.pill b{color:var(--s)}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;margin-bottom:8px}.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend .base,.legend .act{display:inline-block}.legend .tgt{display:inline-block;height:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:620px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mut)}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--mut);font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}@media(max-width:760px){.kpis{grid-template-columns:1fr}}
+.alert{border:2px solid var(--bad);border-radius:8px;padding:9px 12px;margin-block:8px}
+footer{margin-block:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><h1>Boardroom Scorecard</h1><p>CIoD IT Sectoral Group, 2027 Strategic Roadmap (prototype)</p></div>
+<div class="seg" id="years" role="group" aria-label="Reporting year"></div></div></header>
+<main class="wrap"><nav class="seg" id="tabs" aria-label="Views"></nav>
+<div class="sample">Sample data for design review only. These are not CIoD results. KPI definitions and uplift targets come from the framework document.</div>
+<div id="view"></div><footer class="mut">Source: CIoD IT Sectoral 2027 Impact Framework. Proposed status rule, for board approval: On target = at or above target; Close = up to 5 points below; Behind = more than 5 points below.</footer></main>
+<script>
+const YEARS=[["2027","Baseline"],["2028","Year 2"],["2029","Year 3"]];
+/* k: name, unit, uplift Y2, uplift Y3, [numerator or score per year], denominator per year, definition, evidence */
+const K=(n,u,a,b,v,d,def,ev)=>({n,u,up:[0,a,b],v,d,def,ev});
+const I=[
+{n:"AI governance and boardroom playbook",s:"AI governance",c:"--c1",ref:"IT04, IT05, IT08, IT09",impact:"Directors take accountable AI decisions and challenge AI-generated advice.",guard:"No confidential board information in unapproved AI tools. A serious breach overrides a favourable score.",
+o:["Approved AI Governance Framework and mandate closure report","AI Boardroom Playbook, pilot materials and feedback report","Annual foresight brief and scenario planning toolkit","Adoption checklist and de-identified evidence report"],os:[2,1,1,0],
+k:[K("AI governance adoption","%",15,25,[8,10,13],[20,20,20],"Boards with approved AI policy, assigned oversight and documented review / assessed boards","Board policy, committee charter, evidence of oversight"),
+K("Human-review compliance","%",15,25,[22,30,35],[40,40,40],"Sampled AI-assisted decisions with documented human review / decisions sampled","Decision records or formal confirmation"),
+K("Foresight integration","%",10,20,[7,8,12],[20,20,20],"Boards with documented annual technology scenario review / assessed boards","Strategy review record or company secretary attestation")]},
+{n:"Integrated digital risk, cyber and reputation framework",s:"Digital risk and cyber",c:"--c2",ref:"IT03, IT10, IT11, IT12",impact:"Boards see technology risk in one view and show oversight, resilience and recovery readiness.",guard:"No concealment or delayed escalation of critical risk. If no eligible incidents occurred, report N/A, not 100%.",
+o:["One Digital Shield policy paper, webinar and engagement plan","Integrated GRC/ERMIS adoption and board risk reporting framework","Cybersecurity governance toolkit and crisis exercise guide","Reputation KPI dashboard, escalation protocol and pilot report"],os:[2,1,1,0],breach:1,
+k:[K("Integrated risk oversight","%",15,25,[9,13,15],[20,20,20],"Boards reviewing consolidated digital risk dashboard at agreed cadence / assessed boards","Risk register summary, committee attestation"),
+K("Resilience exercise oversight","%",15,25,[6,8,11],[20,20,20],"Boards reviewing test results and corrective actions / eligible assessed boards","Exercise summary and board action attestation"),
+K("Timely critical-risk escalation","%",10,20,[14,16,19],[20,20,20],"Material incidents escalated within threshold / eligible incidents sampled","Redacted incident log or assurance confirmation")]},
+{n:"Board readiness, skills and value realisation",s:"Board readiness",c:"--c3",ref:"IT13, IT14, IT15, IT16",impact:"Directors build digital competency, close composition gaps and sustain technology oversight.",guard:"Protect assessment results. Verify attendance separately from demonstrated competency.",
+o:["Director curriculum, facilitators and approved training programme","Pre/post assessments, participation register and learning evaluation","Competency matrix adoption guidance and development plans","Adoption workshops and documented follow-up reviews"],os:[2,2,1,0],
+k:[K("Director competency improvement","pts",10,15,[52,64,69],null,"Paired scenario-assessment score (0–100), after training against entry score","Matched pre/post assessment, one rubric"),
+K("Skills gap action rate","%",15,25,[5,9,12],[20,20,20],"Boards using assessment to approve training or succession actions / assessed boards","Skills matrix and nomination committee attestation"),
+K("Regular technology oversight","%",15,25,[10,12,14],[20,20,20],"Boards reviewing technology strategy, risks and actions at agreed cadence / assessed boards","Committee agenda and actions")]},
+{n:"Board digital competency and value realisation toolkit",s:"Value toolkit",c:"--c4",ref:"IT14, IT15, IT16; supports IT13",impact:"Boards test value, risk and lifecycle cost before approving investment, then track benefits.",guard:"No unsupported return-on-investment claims. Protect confidential commercial and board materials.",
+o:["Toolkit, scoring guide and templates","Investment checklist, benefits register and post-investment review guide","Pilot validation and baseline benchmarking report","Version-controlled toolkit, adoption record and annual benchmark"],os:[1,1,0,0],
+k:[K("Evidence-based investment review","%",15,25,[12,18,22],[30,30,30],"Proposals reviewed with business case, lifecycle cost, benefits and risks / proposals sampled","Redacted investment committee checklist"),
+K("Benefits oversight rate","%",15,25,[8,10,17],[25,25,25],"Approved investments with board-reviewed benefits tracking / eligible investments sampled","Benefits register and review evidence"),
+K("Digital governance maturity","pts",10,15,[46,55,63],null,"Mean matched-board score on a consistent 0–100 rubric","Validated toolkit assessment, same boards and version")]},
+{n:"Boardroom advocacy for Made-in-Nigeria IT solutions",s:"Made-in-Nigeria",c:"--c5",ref:"Related to IT07, IT16, IT19",impact:"Boards assess qualified Nigerian options on merit and keep procurement decisions independent.",guard:"No vendor endorsement or compulsory local selection. Disclose conflicts.",
+o:["Stakeholder engagement and participation criteria","Vendor-neutral evaluation guide and comparison template","Board advocacy briefs, workshops and case examples","Pilot evaluation and impact report"],os:[2,1,0,0],
+k:[K("Consideration of qualified local options","%",15,25,[9,14,17],[30,30,30],"Procurements with documented consideration of qualified Nigerian options / eligible procurements","Redacted comparison checklist"),
+K("Objective due diligence","%",10,20,[18,22,25],[30,30,30],"Evaluations meeting full security, commercial, regulatory and governance criteria / evaluations sampled","Procurement or assurance attestation"),
+K("Value evidence","%",15,25,[0,4,7],[0,10,12],"Local solutions with board-reviewed cost/FX and benefit analysis / eligible local solutions adopted","Cost/FX estimates and post-award review")]}];
+const OS=[["Not started","--na"],["In progress","--warn"],["Delivered","--good"]];
+const ST={good:["On target","--good","✓"],warn:["Close","--warn","▲"],bad:["Behind","--bad","✕"],base:["Baseline","--c1","●"],na:["N/A","--na","–"]};
+let y=1,tab="Overview";
+const val=(k,i)=>k.d?(k.d[i]?100*k.v[i]/k.d[i]:null):k.v[i];
+function res(k,i){const b0=k.d&&!k.d[0]?1:0,a=val(k,i),b=val(k,b0);
+ if(a===null)return{a,b:null,t:null,s:"na"};
+ if(i<=b0)return{a,b:a,t:null,s:"base",only:b0&&i===1};
+ const t=Math.min(100,b+k.up[i-b0]);const gap=t-a;return{a,b,t,s:gap<=1e-9?"good":gap<=5+1e-9?"warn":"bad"}}
+const fmt=(k,x)=>x===null?"N/A":Math.round(x)+(k.u==="%"?"%":" pts");
+const pill=s=>`<span class="pill" style="--s:var(${ST[s][1]})"><b>${ST[s][2]}</b>${ST[s][0]}</span>`;
+const dot=c=>`<span class="dot" style="--k:var(${c})"></span>`;
+const stack=parts=>{const T=parts.reduce((s,p)=>s+p[0],0);return`<div class="bar">${parts.filter(p=>p[0]).map(p=>`<i style="width:${100*p[0]/T}%;background:var(${p[1]})" title="${p[2]}: ${p[0]}"></i>`).join("")}</div>`};
+const ostat=(x,i)=>x.os.map(s=>i===0?s:i===1?Math.min(2,s+1):2);
+function kpiRow(k){const r=res(k,y),c=ST[r.s][1];
+ const tip=`${k.n}: actual ${fmt(k,r.a)}, baseline ${fmt(k,r.b)}, target ${r.t===null?"not set":fmt(k,r.t)}`;
+ let t='';if(r.a!==null){if(r.b!==r.a)t+=`<i class="link" style="left:${Math.min(r.a,r.b)}%;width:${Math.abs(r.a-r.b)}%"></i><span class="base" style="left:${r.b}%"></span>`;
+  if(r.t!==null)t+=`<span class="tgt" style="left:${r.t}%"></span>`;t+=`<span class="act" style="left:${r.a}%"></span>`}
+ return`<div class="row"><div>${k.n}</div><div class="track" style="--s:var(${c})" title="${tip}">${t}</div><div>${pill(r.s)} <span class="mut">${fmt(k,r.a)}${r.t===null?"":" / "+fmt(k,r.t)}</span></div></div>`}
+const legend=`<div class="legend"><span><i class="base"></i>Baseline</span><span><i class="act" style="--s:var(--mut)"></i>Actual (coloured by status)</span><span><i class="tgt"></i>Target</span><span class="mut">Scale 0–100. Right column shows actual / target.</span></div>`;
+function trend(k){const W=260,H=130,X=i=>34+i*105,Y=v=>104-v*.92;let s='';
+ [0,50,100].forEach(v=>s+=`<line x1="34" x2="244" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="26" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+ YEARS.forEach((q,i)=>s+=`<text x="${X(i)}" y="122" text-anchor="middle">${q[0]}</text>`);
+ const line=(pts,st)=>{if(pts.length>1)s+=`<polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" style="fill:none;${st}"/>`};
+ const tg=[0,1,2].map(i=>[i,res(k,i).t]).filter(p=>p[1]!==null);
+ line(tg,"stroke:var(--fg);stroke-width:2;stroke-dasharray:4 4");tg.forEach(p=>s+=`<rect x="${X(p[0])-6}" y="${Y(p[1])-1.5}" width="12" height="3" style="fill:var(--fg)"><title>Target ${fmt(k,p[1])}</title></rect>`);
+ const ac=[0,1,2].filter(i=>i<=y&&val(k,i)!==null).map(i=>[i,val(k,i)]);line(ac,"stroke:var(--c1);stroke-width:2.5");
+ ac.forEach(p=>s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" style="fill:var(--c1)"><title>${YEARS[p[0]][0]} actual ${fmt(k,p[1])}</title></circle>`);
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${k.n} trend">${s}</svg>`}
+function overview(){const all=I.flatMap(x=>x.k).map(k=>res(k,y).s),n=s=>all.filter(a=>a===s).length;
+ const os=I.flatMap(x=>ostat(x,y)),done=os.filter(s=>s===2).length,br=y===1?I.filter(x=>x.breach).length:0;
+ const tile=(k,v,l,m)=>`<div class="card tile" style="--k:var(${k})"><div class="big">${v}</div><b>${l}</b><div class="mut">${m}</div></div>`;
+ let h=`<div class="grid tiles">${y===0?tile("--c1",n("base")+"/15","KPIs baselined",n("na")+" not yet measurable"):tile("--good",n("good")+"/15","KPIs on target",n("base")+" baseline only")}
+ ${y===0?tile("--c2",5,"Initiatives","15 impact KPIs"):tile("--warn",n("warn")+n("bad"),"KPIs below target",n("warn")+" close, "+n("bad")+" behind")}
+ ${tile("--c3",done+"/20","Outputs delivered",os.filter(s=>s===1).length+" in progress")}
+ ${tile(br?"--bad":"--good",br,"Guardrail breaches",br?"Overrides favourable scores":"None recorded")}</div>`;
+ I.forEach(x=>{if(y===1&&x.breach)h+=`<div class="alert"><b>✕ Guardrail breach (sample): ${x.s}.</b> A critical incident was escalated late. Board review needed, whatever the KPI scores.</div>`});
+ const block=(title,fn,leg)=>`<div class="card"><h2>${title}</h2><div class="legend">${leg}</div>${I.map(x=>`<div style="margin-bottom:10px">${dot(x.c)}${x.s}${fn(x)}</div>`).join("")}</div>`;
+ h+=`<div class="grid two">${block("KPI status by initiative",x=>stack(Object.keys(ST).map(s=>[x.k.filter(k=>res(k,y).s===s).length,ST[s][1],ST[s][0]])),Object.keys(ST).map(s=>pill(s)).join(""))}
+ ${block("Output delivery",x=>stack([2,1,0].map(s=>[ostat(x,y).filter(o=>o===s).length,OS[s][1],OS[s][0]])),[2,1,0].map(s=>`<span>${dot(OS[s][1])}${OS[s][0]}</span>`).join(""))}</div>`;
+ h+=`<div class="card"><h2>All impact KPIs, ${YEARS[y][0]}</h2>${legend}${I.map(x=>`<h3 style="margin:14px 0 4px">${dot(x.c)}${x.n}</h3>${x.k.map(kpiRow).join("")}`).join("")}</div>`;
+ if(y===0)h+=`<div class="card" style="margin-top:12px"><h2>Decisions for the board</h2><ol><li>Confirm the five consolidated initiatives.</li><li>Assign delivery owners for the wider roadmap.</li><li>Approve the KPI measurement definitions.</li><li>Establish the baseline before adopting improvement targets.</li></ol></div>`;
+ return h}
+function initiatives(){return I.map(x=>`<div class="card" style="margin-top:12px;border-left:6px solid var(${x.c})"><h2>${x.n}</h2><p style="margin:0">${x.impact}</p><p class="mut">${x.ref}. Guardrail: ${x.guard}</p>
+ <div class="legend"><span>${dot("--c1")}Actual</span><span>${dot("--fg")}Target (dashed)</span></div><div class="kpis">${x.k.map(k=>{const r=res(k,y);return`<div><h3>${k.n}</h3><div style="margin:5px 0">${pill(r.s)} <b>${fmt(k,r.a)}</b> <span class="mut">${k.d?k.v[y]+" of "+k.d[y]:"mean score"}</span></div>${trend(k)}${r.only?'<div class="mut">First valid baseline is 2028, so comparison starts in 2029.</div>':""}</div>`}).join("")}</div></div>`).join("")}
+function delivery(){return`<div class="card" style="margin-top:12px"><h2>Outputs, ${YEARS[y][0]}</h2><div class="scroll"><table><tr><th>Initiative</th><th>Output</th><th>Status (sample)</th><th>Owner</th></tr>${I.map(x=>x.o.map((o,j)=>{const s=ostat(x,y)[j];return`<tr><td>${dot(x.c)}${x.s}</td><td>O${j+1}. ${o}</td><td><span class="pill" style="--s:var(${OS[s][1]})"><b>●</b>${OS[s][0]}</span></td><td class="mut">To be assigned</td></tr>`}).join("")).join("")}</table></div></div>`}
+function roadmap(){const R=[["IT01, IT02","Data protection and CIoD–NDPC engagement","Boards evidencing privacy oversight / assessed boards","Q1"],["IT06, IT07","National technology governance guidelines and regulatory roundtable","Boards evidencing implementation / assessed boards",""],["IT17","Digital ESG Governance Framework","Boards with documented ESG technology review / assessed boards",""],["IT18","Digital inclusion and STEM advocacy","Boards with approved inclusion action and monitoring / assessed boards",""],["IT19 (shared enabler)","Strategic technology partnerships","Programmes with verified adoption or skills improvement / completed programmes",""],["IT20 (shared enabler)","Annual digital readiness survey and report","Matched boards with evidenced improvement / boards with paired assessment",""]];
+ return`<div class="card" style="margin-top:12px"><h2>Supplementary roadmap commitments</h2><p class="mut">Outside the five initiatives. Illustrative uplift of +10 points in Year 2 and +20 in Year 3, subject to approval, after a verified baseline.</p><div class="scroll"><table><tr><th>Ref</th><th>Commitment</th><th>Impact KPI</th><th>Source target</th><th>Owner</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]||"—"}</td><td class="mut">To be assigned</td></tr>`).join("")}</table></div></div>`}
+function definitions(){return`<div class="card" style="margin-top:12px"><h2>KPI definitions and evidence</h2><div class="scroll"><table><tr><th>KPI</th><th>Definition</th><th>Evidence</th><th>Year 2</th><th>Year 3</th></tr>${I.flatMap(x=>x.k.map(k=>`<tr><td>${dot(x.c)}${k.n}</td><td>${k.def}</td><td>${k.ev}</td><td>+${k.up[1]} ${k.u==="%"?"pp":"pts"}</td><td>+${k.up[2]} ${k.u==="%"?"pp":"pts"}</td></tr>`)).join("")}</table></div></div>`}
+const V={Overview:overview,Initiatives:initiatives,Delivery:delivery,"Wider roadmap":roadmap,Definitions:definitions};
+function draw(){
+ document.getElementById("years").innerHTML=YEARS.map((q,i)=>`<button id="y${i}" aria-pressed="${i===y}">${q[0]} ${q[1]}</button>`).join("");
+ document.getElementById("tabs").innerHTML=Object.keys(V).map(t=>`<button data-t="${t}" aria-pressed="${t===tab}">${t}</button>`).join("");
+ document.getElementById("view").innerHTML=V[tab]()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.t)tab=b.dataset.t;else y=+b.id.slice(1);const id=b.id,t=b.dataset.t;draw();(id?document.getElementById(id):document.querySelector(`[data-t="${t}"]`)).focus()});
+draw();
+</script>
+</body>
+</html>
